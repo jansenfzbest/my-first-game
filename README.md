@@ -83,3 +83,16 @@ $godotCmd = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages\GodotEngine.G
 ## 音频许可
 
 发布包附带 `THIRD_PARTY_NOTICES.md`，其内容来自项目现有的 `assets/audio/LICENSES.md`，记录全部背景音乐与音效的作者、来源、CC0 1.0 Universal 许可和文件校验值。CC0 不强制署名，但发布包保留完整来源记录。
+### 平台信息
+
+- 版本：`v0.1.1`
+- 平台：Windows x86_64
+- 类型：Release
+- 音效与音乐许可：CC0 1.0 Universal，详见发布包内 `THIRD_PARTY_NOTICES.md`
+
+### 已知限制
+
+- 使用程序化矢量美术和默认 Godot 图标，未制作正式外部美术资源。
+- 未进行代码签名；Windows 可能显示未知发布者或 SmartScreen 提示。
+- 当前仍只有一种敌人、一种基础射击和三种基础升级。
+- 当前分发仅覆盖 Windows x86_64；其他平台、云存档、成就、联机、手柄和键位重绑定未实现。
