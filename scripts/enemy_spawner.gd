@@ -1,10 +1,13 @@
 extends Node
 
+signal enemy_defeated(score_value: int)
+
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 
 @export var edge_inset: float = 16.0
 
 var _next_edge: int = 0
+var is_active: bool = true
 
 
 func _ready() -> void:
@@ -12,6 +15,9 @@ func _ready() -> void:
 
 
 func spawn_enemy():
+	if not is_active:
+		return null
+
 	var enemy_parent := get_parent()
 	if enemy_parent == null:
 		return null
@@ -23,8 +29,25 @@ func spawn_enemy():
 		_next_edge,
 		edge_inset
 	)
+	enemy.defeated.connect(_on_enemy_defeated)
 	_next_edge = (_next_edge + 1) % 4
 	return enemy
+
+
+func _on_enemy_defeated(score_value: int) -> void:
+	enemy_defeated.emit(score_value)
+	if is_active:
+		call_deferred("spawn_enemy")
+
+
+func stop_spawning() -> void:
+	is_active = false
+
+
+func restart() -> void:
+	is_active = true
+	_next_edge = 0
+	spawn_enemy()
 
 
 func get_edge_spawn_position(

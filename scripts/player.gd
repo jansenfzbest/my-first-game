@@ -1,31 +1,113 @@
 extends CharacterBody2D
 
+signal health_changed(current_health: int, max_health: int)
+signal died
+
 const BULLET_SCENE := preload("res://scenes/bullet.tscn")
 const COOLDOWN_EPSILON := 0.0001
+const DAMAGE_EPSILON := 0.0001
 
 @export var move_speed: float = 260.0
 @export var boundary_radius: float = 18.0
 @export var fire_interval: float = 0.2
 @export var bullet_spawn_distance: float = 24.0
+@export var max_health: int = 3
+@export var invulnerability_duration: float = 1.0
+@export var contact_damage: int = 1
 
 @onready var _visual: Node2D = $Visual
+@onready var _hurtbox: Area2D = $Hurtbox
 
 var aim_direction: Vector2 = Vector2.RIGHT
+var health: int = 0
 var _shot_cooldown: float = 0.0
+var _invulnerability_remaining: float = 0.0
+var _touching_enemies: int = 0
+var _is_dead: bool = false
 
 
 func _ready() -> void:
+	health = max_health
+	_hurtbox.body_entered.connect(_on_hurtbox_body_entered)
+	_hurtbox.body_exited.connect(_on_hurtbox_body_exited)
 	global_position = get_viewport_rect().size * 0.5
 	_update_aim()
+	health_changed.emit(health, max_health)
 
 
 func _physics_process(delta: float) -> void:
+	_update_invulnerability(delta)
+	if _is_dead:
+		velocity = Vector2.ZERO
+		return
+
 	_update_aim()
 	_update_shooting(delta)
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = _limit_direction(direction) * move_speed
 	move_and_slide()
 	_clamp_to_viewport()
+
+
+func take_damage(amount: int) -> bool:
+	if _is_dead or amount <= 0 or _invulnerability_remaining > DAMAGE_EPSILON:
+		return false
+
+	_apply_damage(amount)
+	return true
+
+
+func is_invulnerable() -> bool:
+	return _invulnerability_remaining > DAMAGE_EPSILON
+
+
+func reset_run() -> void:
+	health = max_health
+	_invulnerability_remaining = 0.0
+	_touching_enemies = 0
+	_is_dead = false
+	velocity = Vector2.ZERO
+	_shot_cooldown = 0.0
+	global_position = get_viewport_rect().size * 0.5
+	_update_aim()
+	set_physics_process(true)
+	health_changed.emit(health, max_health)
+
+
+func _apply_damage(amount: int) -> void:
+	health = maxi(health - amount, 0)
+	_invulnerability_remaining = invulnerability_duration
+	health_changed.emit(health, max_health)
+
+	if health == 0:
+		_is_dead = true
+		velocity = Vector2.ZERO
+		died.emit()
+
+
+func _update_invulnerability(delta: float) -> void:
+	if _invulnerability_remaining > 0.0:
+		_invulnerability_remaining = maxf(_invulnerability_remaining - delta, 0.0)
+
+	if (
+		_touching_enemies > 0
+		and not _is_dead
+		and _invulnerability_remaining <= DAMAGE_EPSILON
+	):
+		_apply_damage(contact_damage)
+
+
+func _on_hurtbox_body_entered(body: Node2D) -> void:
+	if _is_dead or not body.is_in_group(&"enemies"):
+		return
+
+	_touching_enemies += 1
+	take_damage(contact_damage)
+
+
+func _on_hurtbox_body_exited(body: Node2D) -> void:
+	if body.is_in_group(&"enemies"):
+		_touching_enemies = maxi(_touching_enemies - 1, 0)
 
 
 func _update_aim() -> void:

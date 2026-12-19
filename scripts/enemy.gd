@@ -1,9 +1,13 @@
 extends CharacterBody2D
 
+signal defeated(score_value: int)
+
 @export var move_speed: float = 120.0
 @export var target_path: NodePath = ^"../Player"
+@export var score_value: int = 10
 
 var target: Node2D
+var _is_defeated: bool = false
 
 
 func _ready() -> void:
@@ -22,3 +26,12 @@ func _physics_process(_delta: float) -> void:
 
 	velocity = offset.normalized() * move_speed
 	move_and_slide()
+
+
+func defeat() -> void:
+	if _is_defeated:
+		return
+
+	_is_defeated = true
+	defeated.emit(score_value)
+	queue_free()
