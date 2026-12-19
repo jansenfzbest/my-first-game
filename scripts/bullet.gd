@@ -1,5 +1,7 @@
 extends Area2D
 
+signal enemy_hit
+
 @export var speed: float = 900.0
 
 var direction: Vector2 = Vector2.RIGHT
@@ -29,6 +31,7 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 
 	_has_hit = true
+	enemy_hit.emit()
 	if body.has_method("defeat"):
 		body.defeat()
 	queue_free()

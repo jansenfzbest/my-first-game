@@ -1,8 +1,16 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/enemy_spawner.gd" id="2_spawner"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="3_main"]
+[ext_resource type="Script" path="res://scripts/audio_manager.gd" id="4_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shoot.wav" id="5_shoot"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bullet_hit.wav" id="6_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemy_defeated.wav" id="7_defeated"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player_hurt.wav" id="8_hurt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/game_over.wav" id="9_game_over"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/restart.wav" id="10_restart"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/background_space_track.ogg" id="11_music"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -62,6 +70,37 @@ vertical_alignment = 1
 
 [node name="EnemySpawner" type="Node" parent="."]
 script = ExtResource("2_spawner")
+
+[node name="AudioManager" type="Node" parent="."]
+script = ExtResource("4_audio")
+
+[node name="Music" type="AudioStreamPlayer" parent="AudioManager"]
+stream = ExtResource("11_music")
+volume_db = -16.0
+
+[node name="Shoot" type="AudioStreamPlayer" parent="AudioManager"]
+stream = ExtResource("5_shoot")
+volume_db = -10.0
+
+[node name="BulletHit" type="AudioStreamPlayer" parent="AudioManager"]
+stream = ExtResource("6_hit")
+volume_db = -14.0
+
+[node name="EnemyDefeated" type="AudioStreamPlayer" parent="AudioManager"]
+stream = ExtResource("7_defeated")
+volume_db = -6.0
+
+[node name="PlayerHurt" type="AudioStreamPlayer" parent="AudioManager"]
+stream = ExtResource("8_hurt")
+volume_db = -5.0
+
+[node name="GameOver" type="AudioStreamPlayer" parent="AudioManager"]
+stream = ExtResource("9_game_over")
+volume_db = -4.0
+
+[node name="Restart" type="AudioStreamPlayer" parent="AudioManager"]
+stream = ExtResource("10_restart")
+volume_db = -8.0
 
 [node name="GameOverLabel" type="Label" parent="."]
 visible = false

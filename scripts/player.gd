@@ -2,6 +2,8 @@ extends CharacterBody2D
 
 signal health_changed(current_health: int, max_health: int)
 signal died
+signal shot_fired
+signal bullet_hit
 
 const BULLET_SCENE := preload("res://scenes/bullet.tscn")
 const COOLDOWN_EPSILON := 0.0001
@@ -138,6 +140,13 @@ func _fire_bullet() -> void:
 	bullet_parent.add_child(bullet)
 	bullet.global_position = global_position + aim_direction * bullet_spawn_distance
 	bullet.launch(aim_direction)
+	if bullet.has_signal(&"enemy_hit"):
+		bullet.enemy_hit.connect(_on_bullet_enemy_hit)
+	shot_fired.emit()
+
+
+func _on_bullet_enemy_hit() -> void:
+	bullet_hit.emit()
 
 
 func _limit_direction(direction: Vector2) -> Vector2:
