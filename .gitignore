@@ -1,0 +1,14 @@
+# Godot 4+ generated cache and imported resources
+.godot/
+
+# Exported builds
+build/
+
+# Local logs and export credentials
+*.log
+export_credentials.cfg
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+*.tmp
