@@ -9,6 +9,7 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 
 var _next_edge: int = 0
 var is_active: bool = true
+var is_paused: bool = false
 
 
 func _ready() -> void:
@@ -16,7 +17,7 @@ func _ready() -> void:
 
 
 func spawn_enemy():
-	if not is_active:
+	if not is_active or is_paused:
 		return null
 
 	var enemy_parent := get_parent()
@@ -39,7 +40,7 @@ func _on_enemy_defeated(score_value: int, enemy: Node2D) -> void:
 	var world_position := enemy.global_position
 	enemy_defeated.emit(score_value)
 	enemy_defeated_at.emit(score_value, world_position)
-	if is_active:
+	if is_active and not is_paused:
 		call_deferred("spawn_enemy")
 
 
@@ -47,8 +48,18 @@ func stop_spawning() -> void:
 	is_active = false
 
 
+func pause_spawning() -> void:
+	is_paused = true
+
+
+func resume_spawning() -> void:
+	is_paused = false
+	spawn_enemy()
+
+
 func restart() -> void:
 	is_active = true
+	is_paused = false
 	_next_edge = 0
 	spawn_enemy()
 

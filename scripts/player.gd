@@ -8,6 +8,10 @@ signal bullet_hit(hit_position: Vector2)
 const BULLET_SCENE := preload("res://scenes/bullet.tscn")
 const COOLDOWN_EPSILON := 0.0001
 const DAMAGE_EPSILON := 0.0001
+const RAPID_FIRE_FACTOR := 0.85
+const MOVE_SPEED_FACTOR := 1.15
+const PROJECTILE_SPEED_FACTOR := 1.15
+const MIN_FIRE_INTERVAL := 0.08
 
 @export var move_speed: float = 260.0
 @export var boundary_radius: float = 18.0
@@ -26,15 +30,22 @@ const DAMAGE_EPSILON := 0.0001
 
 var aim_direction: Vector2 = Vector2.RIGHT
 var health: int = 0
+var base_move_speed: float = 0.0
+var base_fire_interval: float = 0.0
+var bullet_speed_multiplier: float = 1.0
 var _shot_cooldown: float = 0.0
 var _invulnerability_remaining: float = 0.0
 var _invulnerability_blink_elapsed: float = 0.0
 var _hurt_flash_remaining: float = 0.0
 var _touching_enemies: int = 0
 var _is_dead: bool = false
+var _pause_for_upgrade: bool = false
+var _shoot_blocked_until_release: bool = false
 
 
 func _ready() -> void:
+	base_move_speed = move_speed
+	base_fire_interval = fire_interval
 	health = max_health
 	_hurtbox.body_entered.connect(_on_hurtbox_body_entered)
 	_hurtbox.body_exited.connect(_on_hurtbox_body_exited)
@@ -60,7 +71,12 @@ func _physics_process(delta: float) -> void:
 
 
 func take_damage(amount: int) -> bool:
-	if _is_dead or amount <= 0 or _invulnerability_remaining > DAMAGE_EPSILON:
+	if (
+		_is_dead
+		or _pause_for_upgrade
+		or amount <= 0
+		or _invulnerability_remaining > DAMAGE_EPSILON
+	):
 		return false
 
 	_apply_damage(amount)
@@ -71,8 +87,34 @@ func is_invulnerable() -> bool:
 	return _invulnerability_remaining > DAMAGE_EPSILON
 
 
+func set_paused_for_upgrade(paused: bool) -> void:
+	_pause_for_upgrade = paused
+	if paused:
+		velocity = Vector2.ZERO
+	set_physics_process(not paused)
+
+
+func block_shooting_until_release() -> void:
+	_shoot_blocked_until_release = true
+
+
+func apply_rapid_fire_upgrade() -> void:
+	fire_interval = maxf(MIN_FIRE_INTERVAL, fire_interval * RAPID_FIRE_FACTOR)
+
+
+func apply_move_speed_upgrade() -> void:
+	move_speed *= MOVE_SPEED_FACTOR
+
+
+func apply_projectile_speed_upgrade() -> void:
+	bullet_speed_multiplier *= PROJECTILE_SPEED_FACTOR
+
+
 func reset_run() -> void:
 	health = max_health
+	move_speed = base_move_speed
+	fire_interval = base_fire_interval
+	bullet_speed_multiplier = 1.0
 	_invulnerability_remaining = 0.0
 	_invulnerability_blink_elapsed = 0.0
 	_hurt_flash_remaining = 0.0
@@ -80,6 +122,8 @@ func reset_run() -> void:
 	_is_dead = false
 	velocity = Vector2.ZERO
 	_shot_cooldown = 0.0
+	_pause_for_upgrade = false
+	_shoot_blocked_until_release = false
 	global_position = get_viewport_rect().size * 0.5
 	_visual.modulate = Color.WHITE
 	_update_aim()
@@ -159,7 +203,12 @@ func _aim_at(target_position: Vector2) -> void:
 
 func _update_shooting(delta: float) -> void:
 	_shot_cooldown = maxf(_shot_cooldown - delta, 0.0)
-	if Input.is_action_pressed("shoot") and _shot_cooldown <= COOLDOWN_EPSILON:
+	var shoot_pressed := Input.is_action_pressed("shoot")
+	if not shoot_pressed:
+		_shoot_blocked_until_release = false
+	if _shoot_blocked_until_release:
+		return
+	if shoot_pressed and _shot_cooldown <= COOLDOWN_EPSILON:
 		_fire_bullet()
 		_shot_cooldown = fire_interval
 
@@ -173,6 +222,7 @@ func _fire_bullet() -> void:
 
 	bullet_parent.add_child(bullet)
 	bullet.global_position = global_position + aim_direction * bullet_spawn_distance
+	bullet.speed *= bullet_speed_multiplier
 	bullet.launch(aim_direction)
 	if bullet.has_signal(&"enemy_hit"):
 		bullet.enemy_hit.connect(_on_bullet_enemy_hit)

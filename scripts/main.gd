@@ -4,8 +4,13 @@ const GAME_OVER_TEMPLATE := "GAME OVER\nFINAL SCORE: %d\nPRESS ENTER TO RESTART"
 const PLAYER_HURT_SHAKE_STRENGTH := 1.0
 const ENEMY_DEFEATED_SHAKE_STRENGTH := 0.55
 
+@export_range(1, 100, 1) var upgrade_kill_threshold: int = 2
+
 var score: int = 0
 var is_game_over: bool = false
+var upgrades_choice_open: bool = false
+var kills_since_last_upgrade: int = 0
+var upgrades_chosen: int = 0
 var _last_player_health: int = 0
 
 @onready var _score_label: Label = $HUD/ScoreLabel
@@ -16,10 +21,21 @@ var _last_player_health: int = 0
 @onready var _audio = $AudioManager
 @onready var _visual_effects = $VisualEffects
 @onready var _screen_shake = $ScreenShake
+@onready var _upgrade_overlay: Control = $HUD/UpgradeOverlay
+@onready var _rapid_fire_button: Button = (
+	$HUD/UpgradeOverlay/Center/UpgradeBox/Options/RapidFireButton
+)
+@onready var _move_speed_button: Button = (
+	$HUD/UpgradeOverlay/Center/UpgradeBox/Options/MoveSpeedButton
+)
+@onready var _projectile_speed_button: Button = (
+	$HUD/UpgradeOverlay/Center/UpgradeBox/Options/ProjectileSpeedButton
+)
 
 
 func _ready() -> void:
 	_game_over_label.visible = false
+	_upgrade_overlay.visible = false
 	_score_label.text = _format_score()
 	_health_label.text = _format_health(_player.health, _player.max_health)
 	_last_player_health = _player.health
@@ -29,15 +45,76 @@ func _ready() -> void:
 	_player.bullet_hit.connect(_on_player_bullet_hit)
 	_spawner.enemy_defeated.connect(_on_enemy_defeated)
 	_spawner.enemy_defeated_at.connect(_on_enemy_defeated_at)
+	_rapid_fire_button.pressed.connect(_on_rapid_fire_pressed)
+	_move_speed_button.pressed.connect(_on_move_speed_pressed)
+	_projectile_speed_button.pressed.connect(_on_projectile_speed_pressed)
 
 
 func _on_enemy_defeated(score_value: int) -> void:
-	if is_game_over:
+	if is_game_over or upgrades_choice_open:
 		return
 
 	_audio.play_enemy_defeated()
 	score += score_value
 	_score_label.text = _format_score()
+	kills_since_last_upgrade += 1
+	if kills_since_last_upgrade >= upgrade_kill_threshold:
+		_open_upgrade_choice()
+
+
+func _open_upgrade_choice() -> void:
+	upgrades_choice_open = true
+	_upgrade_overlay.visible = true
+	_player.set_paused_for_upgrade(true)
+	_spawner.pause_spawning()
+
+	for enemy in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.set_physics_process(false)
+	for bullet in get_tree().get_nodes_in_group(&"bullets"):
+		if not bullet.is_queued_for_deletion():
+			bullet.set_physics_process(false)
+
+
+func _on_rapid_fire_pressed() -> void:
+	_select_upgrade(&"rapid_fire")
+
+
+func _on_move_speed_pressed() -> void:
+	_select_upgrade(&"move_speed")
+
+
+func _on_projectile_speed_pressed() -> void:
+	_select_upgrade(&"projectile_speed")
+
+
+func _select_upgrade(upgrade_id: StringName) -> void:
+	if not upgrades_choice_open:
+		return
+
+	match upgrade_id:
+		&"rapid_fire":
+			_player.apply_rapid_fire_upgrade()
+		&"move_speed":
+			_player.apply_move_speed_upgrade()
+		&"projectile_speed":
+			_player.apply_projectile_speed_upgrade()
+		_:
+			return
+
+	upgrades_choice_open = false
+	kills_since_last_upgrade = 0
+	upgrades_chosen += 1
+	_upgrade_overlay.visible = false
+
+	_player.block_shooting_until_release()
+	_player.set_paused_for_upgrade(false)
+	for enemy in get_tree().get_nodes_in_group(&"enemies"):
+		if not enemy.is_queued_for_deletion():
+			enemy.set_physics_process(true)
+	for bullet in get_tree().get_nodes_in_group(&"bullets"):
+		if not bullet.is_queued_for_deletion():
+			bullet.set_physics_process(true)
+	_spawner.resume_spawning()
 
 
 func _on_player_health_changed(current_health: int, max_health: int) -> void:
@@ -68,6 +145,8 @@ func _on_player_died() -> void:
 		return
 
 	is_game_over = true
+	upgrades_choice_open = false
+	_upgrade_overlay.visible = false
 	_player.set_physics_process(false)
 	_spawner.stop_spawning()
 
@@ -98,6 +177,9 @@ func _restart_run() -> void:
 
 	score = 0
 	is_game_over = false
+	upgrades_choice_open = false
+	kills_since_last_upgrade = 0
+	upgrades_chosen = 0
 	_visual_effects.clear_effects()
 	_screen_shake.reset_shake()
 	_player.reset_run()
@@ -105,6 +187,7 @@ func _restart_run() -> void:
 	_score_label.text = _format_score()
 	_health_label.text = _format_health(_player.health, _player.max_health)
 	_game_over_label.visible = false
+	_upgrade_overlay.visible = false
 	_audio.play_restart()
 	_audio.start_music()
 

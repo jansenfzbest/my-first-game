@@ -50,6 +50,64 @@ vertical_alignment = 1
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10
 
+[node name="UpgradeOverlay" type="Control" parent="HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Shade" type="ColorRect" parent="HUD/UpgradeOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0196078, 0.027451, 0.0588235, 1)
+
+[node name="Center" type="CenterContainer" parent="HUD/UpgradeOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="UpgradeBox" type="VBoxContainer" parent="HUD/UpgradeOverlay/Center"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Heading" type="Label" parent="HUD/UpgradeOverlay/Center/UpgradeBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.929412, 0.94902, 0.980392, 1)
+theme_override_font_sizes/font_size = 32
+text = "CHOOSE AN UPGRADE"
+horizontal_alignment = 1
+
+[node name="Options" type="HBoxContainer" parent="HUD/UpgradeOverlay/Center/UpgradeBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="RapidFireButton" type="Button" parent="HUD/UpgradeOverlay/Center/UpgradeBox/Options"]
+custom_minimum_size = Vector2(240, 96)
+layout_mode = 2
+text = "RAPID FIRE\nFire rate +15%"
+
+[node name="MoveSpeedButton" type="Button" parent="HUD/UpgradeOverlay/Center/UpgradeBox/Options"]
+custom_minimum_size = Vector2(240, 96)
+layout_mode = 2
+text = "FLEXIBLE MOVEMENT\nMove speed +15%"
+
+[node name="ProjectileSpeedButton" type="Button" parent="HUD/UpgradeOverlay/Center/UpgradeBox/Options"]
+custom_minimum_size = Vector2(240, 96)
+layout_mode = 2
+text = "HIGH-SPEED PROJECTILE\nBullet speed +15%"
+
 [node name="ScoreLabel" type="Label" parent="HUD"]
 layout_mode = 0
 offset_left = 24.0
