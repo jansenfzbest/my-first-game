@@ -33,7 +33,7 @@ func _test_bullet_hit_scores_and_respawns() -> void:
 	await process_frame
 
 	var score_label: Label = main.get_node("HUD/ScoreLabel")
-	_expect(score_label.text == "SCORE: 0", "主场景初始得分文本应为 SCORE: 0")
+	_expect(score_label.text == "得分：0", "主场景初始得分文本应为 得分：0")
 	_expect(main.score == 0, "主场景初始分数应为 0")
 
 	var enemies := get_nodes_in_group(&"enemies")
@@ -63,7 +63,7 @@ func _test_bullet_hit_scores_and_respawns() -> void:
 	_expect(not is_instance_valid(first_enemy), "子弹命中后敌人节点没有被销毁")
 	_expect(not is_instance_valid(bullet), "子弹命中敌人后自身没有被销毁")
 	_expect(main.score == 10, "击败一个基础敌人后分数应增加 10")
-	_expect(score_label.text == "SCORE: 10", "得分文本没有在命中后更新为 SCORE: 10")
+	_expect(score_label.text == "得分：10", "得分文本没有在命中后更新为 得分：10")
 
 	var next_enemies := get_nodes_in_group(&"enemies")
 	_expect(next_enemies.size() == 1, "敌人被击败后生成器没有继续生成 1 个敌人")

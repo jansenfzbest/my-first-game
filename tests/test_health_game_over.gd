@@ -109,13 +109,13 @@ func _test_game_over_final_score_and_restart() -> void:
 	player.set_physics_process(false)
 	await process_frame
 
-	_expect(score_label.text == "SCORE: 0", "主场景初始得分文本不正确")
-	_expect(health_label.text == "HEALTH: 3 / 3", "主场景初始生命文本不正确")
+	_expect(score_label.text == "得分：0", "主场景初始得分文本不正确")
+	_expect(health_label.text == "生命：3 / 3", "主场景初始生命文本不正确")
 	_expect(not game_over_label.visible, "新游戏开始时失败文本应隐藏")
 
 	spawner.emit_signal(&"enemy_defeated", 10)
 	_expect(main.score == 10, "主场景没有累计敌人击败得分")
-	_expect(score_label.text == "SCORE: 10", "主场景得分文本没有更新")
+	_expect(score_label.text == "得分：10", "主场景得分文本没有更新")
 
 	if initial_enemy != null:
 		initial_enemy.set_physics_process(true)
@@ -127,13 +127,13 @@ func _test_game_over_final_score_and_restart() -> void:
 
 	_expect(player.health == 0, "三次接触伤害后玩家生命值应为 0")
 	_expect(main.is_game_over, "玩家生命归零后主场景应进入失败状态")
-	_expect(health_label.text == "HEALTH: 0 / 3", "失败后生命文本应更新为 0")
+	_expect(health_label.text == "生命：0 / 3", "失败后生命文本应更新为 0")
 	_expect(game_over_label.visible, "失败后应显示失败文本")
 	_expect(
-		"FINAL SCORE: 10" in game_over_label.text,
-		"失败文本应显示最终得分 FINAL SCORE: 10"
+		"最终得分：10" in game_over_label.text,
+		"失败文本应显示最终得分：10"
 	)
-	_expect("PRESS ENTER TO RESTART" in game_over_label.text, "失败文本应提示按 Enter 重开")
+	_expect("按 Enter 重新开始" in game_over_label.text, "失败文本应提示按 Enter 重开")
 	_expect(not spawner.is_active, "失败后生成器应停止继续生成敌人")
 
 	for enemy in get_nodes_in_group(&"enemies"):
@@ -153,8 +153,8 @@ func _test_game_over_final_score_and_restart() -> void:
 	_expect(player.health == 3, "重新开始后玩家生命值应恢复为 3")
 	_expect(player.is_physics_processing(), "重新开始后玩家应恢复运行")
 	_expect(spawner.is_active, "重新开始后生成器应恢复工作")
-	_expect(score_label.text == "SCORE: 0", "重新开始后得分文本应恢复为 0")
-	_expect(health_label.text == "HEALTH: 3 / 3", "重新开始后生命文本应恢复")
+	_expect(score_label.text == "得分：0", "重新开始后得分文本应恢复为 0")
+	_expect(health_label.text == "生命：3 / 3", "重新开始后生命文本应恢复")
 	_expect(not game_over_label.visible, "重新开始后失败文本应隐藏")
 
 	await process_frame

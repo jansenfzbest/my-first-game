@@ -3,7 +3,7 @@ extends Control
 enum GameState { TITLE, PLAYING, PAUSED, UPGRADE, GAME_OVER }
 
 const GAME_OVER_TEMPLATE := (
-	"GAME OVER\nFINAL SCORE: %d\nBEST SCORE: %d\nPRESS ENTER TO RESTART"
+	"游戏结束\n最终得分：%d\n最高分：%d\n按 Enter 重新开始"
 )
 const PLAYER_HURT_SHAKE_STRENGTH := 1.0
 const ENEMY_DEFEATED_SHAKE_STRENGTH := 0.55
@@ -469,11 +469,11 @@ func _count_live_enemies() -> int:
 
 
 func _format_score() -> String:
-	return "SCORE: %d" % score
+	return "得分：%d" % score
 
 
 func _format_health(current_health: int, max_health: int) -> String:
-	return "HEALTH: %d / %d" % [current_health, max_health]
+	return "生命：%d / %d" % [current_health, max_health]
 
 
 func _format_percent(value: float) -> String:
@@ -481,4 +481,4 @@ func _format_percent(value: float) -> String:
 
 
 func _format_best_score(value: int) -> String:
-	return "BEST SCORE: %d" % value
+	return "最高分：%d" % value
