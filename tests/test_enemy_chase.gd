@@ -136,6 +136,7 @@ func _test_enemy_chases_lower_speed() -> void:
 func _test_main_scene_spawns_enemy() -> void:
 	var main = MAIN_SCENE.instantiate()
 	root.add_child(main)
+	main.start_new_game()
 	await process_frame
 	var spawner = main.get_node_or_null("EnemySpawner")
 	_expect(spawner != null, "主场景缺少 EnemySpawner 节点")

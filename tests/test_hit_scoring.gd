@@ -26,6 +26,7 @@ func _run_tests() -> void:
 func _test_bullet_hit_scores_and_respawns() -> void:
 	var main = MAIN_SCENE.instantiate()
 	root.add_child(main)
+	main.start_new_game()
 	await process_frame
 	await process_frame
 

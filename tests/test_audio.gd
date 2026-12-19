@@ -49,6 +49,7 @@ func _test_audio_events_and_music_state() -> void:
 	var audio = main.get_node("AudioManager")
 	audio.set("enable_in_headless", true)
 	root.add_child(main)
+	main.start_new_game()
 	await process_frame
 	await process_frame
 

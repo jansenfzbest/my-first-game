@@ -41,6 +41,7 @@ var _touching_enemies: int = 0
 var _is_dead: bool = false
 var _pause_for_upgrade: bool = false
 var _shoot_blocked_until_release: bool = false
+var _inputs_blocked_until_release: bool = false
 
 
 func _ready() -> void:
@@ -59,6 +60,19 @@ func _physics_process(delta: float) -> void:
 	_update_invulnerability(delta)
 	_update_visual_feedback(delta)
 	if _is_dead:
+		velocity = Vector2.ZERO
+		return
+
+	var gameplay_input_pressed := (
+		Input.is_action_pressed("shoot")
+		or Input.is_action_pressed("move_left")
+		or Input.is_action_pressed("move_right")
+		or Input.is_action_pressed("move_up")
+		or Input.is_action_pressed("move_down")
+	)
+	if not gameplay_input_pressed:
+		_inputs_blocked_until_release = false
+	if _inputs_blocked_until_release:
 		velocity = Vector2.ZERO
 		return
 
@@ -98,6 +112,10 @@ func block_shooting_until_release() -> void:
 	_shoot_blocked_until_release = true
 
 
+func block_gameplay_inputs_until_release() -> void:
+	_inputs_blocked_until_release = true
+
+
 func apply_rapid_fire_upgrade() -> void:
 	fire_interval = maxf(MIN_FIRE_INTERVAL, fire_interval * RAPID_FIRE_FACTOR)
 
@@ -124,6 +142,7 @@ func reset_run() -> void:
 	_shot_cooldown = 0.0
 	_pause_for_upgrade = false
 	_shoot_blocked_until_release = false
+	_inputs_blocked_until_release = false
 	global_position = get_viewport_rect().size * 0.5
 	_visual.modulate = Color.WHITE
 	_update_aim()

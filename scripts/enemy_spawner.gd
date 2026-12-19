@@ -10,10 +10,17 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 var _next_edge: int = 0
 var is_active: bool = true
 var is_paused: bool = false
+var _cancel_initial_spawn: bool = false
 
 
 func _ready() -> void:
-	call_deferred("spawn_enemy")
+	call_deferred("_spawn_after_ready")
+
+
+func _spawn_after_ready() -> void:
+	if _cancel_initial_spawn:
+		return
+	spawn_enemy()
 
 
 func spawn_enemy():
@@ -46,20 +53,26 @@ func _on_enemy_defeated(score_value: int, enemy: Node2D) -> void:
 
 func stop_spawning() -> void:
 	is_active = false
+	_cancel_initial_spawn = true
 
 
 func pause_spawning() -> void:
 	is_paused = true
 
 
-func resume_spawning() -> void:
+func unpause_spawning() -> void:
 	is_paused = false
+
+
+func resume_spawning() -> void:
+	unpause_spawning()
 	spawn_enemy()
 
 
 func restart() -> void:
 	is_active = true
 	is_paused = false
+	_cancel_initial_spawn = true
 	_next_edge = 0
 	spawn_enemy()
 
