@@ -36,8 +36,16 @@ func _test_player_upgrade_math_and_shoot_latch() -> void:
 	_expect(is_equal_approx(base_move, 260.0), "玩家基础移动速度应为 260")
 	_expect(is_equal_approx(base_fire, 0.2), "玩家基础射击间隔应为 0.2 秒")
 
+	var rapid_successes := 0
 	for _index in range(30):
-		player.apply_rapid_fire_upgrade()
+		if player.apply_rapid_fire_upgrade():
+			rapid_successes += 1
+	_expect(rapid_successes == 6, "快速射击最多应生效 6 次")
+	_expect(player.rapid_fire_upgrade_count == 6, "快速射击升级次数应记录为 6")
+	_expect(
+		not player.is_upgrade_available(&"rapid_fire"),
+		"快速射击达到上限后应不可继续升级"
+	)
 	_expect(
 		is_equal_approx(player.fire_interval, 0.08),
 		"快速射击应每次缩短 15% 射击间隔，并受 0.08 秒下限约束"
@@ -45,18 +53,32 @@ func _test_player_upgrade_math_and_shoot_latch() -> void:
 
 	player.reset_run()
 	player.set_physics_process(false)
-	player.apply_move_speed_upgrade()
+	_expect(player.apply_move_speed_upgrade(), "第一次灵活移动应成功")
+	_expect(player.apply_move_speed_upgrade(), "第二次灵活移动应成功")
 	_expect(
-		is_equal_approx(player.move_speed, base_move * 1.15),
-		"灵活移动应把移动速度提高 15%"
+		is_equal_approx(player.move_speed, base_move * 1.15 * 1.15),
+		"两次灵活移动应把移动速度提高到约 343.85"
+	)
+	_expect(
+		not player.apply_move_speed_upgrade(),
+		"灵活移动达到上限后第三次升级应被拒绝"
+	)
+	_expect(
+		player.move_speed <= 345.0,
+		"灵活移动最终速度不应超过 345 上限"
 	)
 
 	player.reset_run()
 	player.set_physics_process(false)
-	player.apply_projectile_speed_upgrade()
+	_expect(player.apply_projectile_speed_upgrade(), "第一次高速弹丸应成功")
+	_expect(player.apply_projectile_speed_upgrade(), "第二次高速弹丸应成功")
 	_expect(
-		is_equal_approx(player.bullet_speed_multiplier, 1.15),
-		"高速弹丸应把后续子弹速度倍率提高 15%"
+		is_equal_approx(player.bullet_speed_multiplier, 1.15 * 1.15),
+		"两次高速弹丸应把倍率提高到 1.3225"
+	)
+	_expect(
+		not player.apply_projectile_speed_upgrade(),
+		"高速弹丸达到上限后第三次升级应被拒绝"
 	)
 	player.call("_fire_bullet")
 	var upgraded_bullets := get_nodes_in_group(&"bullets")
@@ -64,9 +86,10 @@ func _test_player_upgrade_math_and_shoot_latch() -> void:
 	if upgraded_bullets.size() == 1:
 		var speed: float = upgraded_bullets[0].speed
 		_expect(
-			is_equal_approx(speed, 900.0 * 1.15),
+			is_equal_approx(speed, 900.0 * 1.15 * 1.15),
 			"高速弹丸升级没有应用到新生成的子弹"
 		)
+		_expect(speed <= 1200.0, "子弹速度不应超过 1200 上限")
 	_clear_bullets()
 
 	player.reset_run()
@@ -77,6 +100,9 @@ func _test_player_upgrade_math_and_shoot_latch() -> void:
 		is_equal_approx(player.bullet_speed_multiplier, 1.0),
 		"重开应恢复基础子弹速度倍率"
 	)
+	_expect(player.rapid_fire_upgrade_count == 0, "重开应清零快速射击升级次数")
+	_expect(player.move_speed_upgrade_count == 0, "重开应清零移动升级次数")
+	_expect(player.projectile_speed_upgrade_count == 0, "重开应清零弹丸升级次数")
 
 	player.block_shooting_until_release()
 	Input.action_press(&"shoot")
@@ -136,7 +162,7 @@ func _test_upgrade_flow_and_restart() -> void:
 	await process_frame
 
 	_expect(not overlay.visible, "新一局不应显示升级界面")
-	_expect(main.upgrade_kill_threshold == 2, "默认升级阈值应为累计击败 2 个敌人")
+	_expect(main.upgrade_kill_threshold == 3, "默认升级阈值应为累计击败 3 个敌人")
 
 	spawner.emit_signal(&"enemy_defeated", 10)
 	_expect(main.score == 10, "第一个敌人击败后应正常计分")
@@ -152,7 +178,12 @@ func _test_upgrade_flow_and_restart() -> void:
 
 	spawner.emit_signal(&"enemy_defeated", 10)
 	_expect(main.score == 20, "第二个敌人击败后应累计到 20 分")
-	_expect(main.upgrades_choice_open, "累计击败 2 个敌人后应打开升级选择")
+	_expect(main.kills_since_last_upgrade == 2, "第二次击败后击杀进度应为 2")
+	_expect(not main.upgrades_choice_open, "累计击败 2 个敌人时不应打开升级选择")
+
+	spawner.emit_signal(&"enemy_defeated", 10)
+	_expect(main.score == 30, "第三个敌人击败后应累计到 30 分")
+	_expect(main.upgrades_choice_open, "累计击败 3 个敌人后应打开升级选择")
 	_expect(overlay.visible, "升级选择打开后三选一界面应可见")
 	_expect(not player.is_physics_processing(), "升级选择期间玩家应暂停")
 	_expect(spawner.is_paused, "升级选择期间生成器应暂停")
@@ -164,8 +195,8 @@ func _test_upgrade_flow_and_restart() -> void:
 	_expect(player.health == 3, "升级选择期间生命值不应变化")
 
 	spawner.emit_signal(&"enemy_defeated", 10)
-	_expect(main.score == 20, "升级选择期间不应继续计分")
-	_expect(main.kills_since_last_upgrade == 2, "升级选择期间不应累计新的击杀进度")
+	_expect(main.score == 30, "升级选择期间不应继续计分")
+	_expect(main.kills_since_last_upgrade == 3, "升级选择期间不应累计新的击杀进度")
 	_expect(main.upgrades_chosen == 0, "升级选择期间不应自动选择升级")
 
 	Input.action_press(&"shoot")
@@ -200,7 +231,9 @@ func _test_upgrade_flow_and_restart() -> void:
 
 	spawner.emit_signal(&"enemy_defeated", 10)
 	spawner.emit_signal(&"enemy_defeated", 10)
-	_expect(main.upgrades_choice_open, "再累计击败 2 个敌人应再次触发升级")
+	_expect(not main.upgrades_choice_open, "再次累计击败 2 个敌人时不应触发升级")
+	spawner.emit_signal(&"enemy_defeated", 10)
+	_expect(main.upgrades_choice_open, "再累计击败 3 个敌人应再次触发升级")
 	move_button.emit_signal(&"pressed")
 	_expect(
 		is_equal_approx(player.move_speed, 260.0 * 1.15),
@@ -210,7 +243,9 @@ func _test_upgrade_flow_and_restart() -> void:
 
 	spawner.emit_signal(&"enemy_defeated", 10)
 	spawner.emit_signal(&"enemy_defeated", 10)
-	_expect(main.upgrades_choice_open, "第三次达到阈值应再次触发升级")
+	_expect(not main.upgrades_choice_open, "第三次累计 2 杀时不应触发升级")
+	spawner.emit_signal(&"enemy_defeated", 10)
+	_expect(main.upgrades_choice_open, "第三次累计 3 杀时应再次触发升级")
 	projectile_button.emit_signal(&"pressed")
 	_expect(
 		is_equal_approx(player.bullet_speed_multiplier, 1.15),

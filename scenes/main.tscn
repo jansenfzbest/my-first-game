@@ -75,37 +75,39 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = 88.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="UpgradeBox" type="VBoxContainer" parent="HUD/UpgradeOverlay/Center"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 12
 
 [node name="Heading" type="Label" parent="HUD/UpgradeOverlay/Center/UpgradeBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.929412, 0.94902, 0.980392, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 28
 text = "CHOOSE AN UPGRADE"
 horizontal_alignment = 1
 
-[node name="Options" type="HBoxContainer" parent="HUD/UpgradeOverlay/Center/UpgradeBox"]
+[node name="Options" type="HFlowContainer" parent="HUD/UpgradeOverlay/Center/UpgradeBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
 alignment = 1
 
 [node name="RapidFireButton" type="Button" parent="HUD/UpgradeOverlay/Center/UpgradeBox/Options"]
-custom_minimum_size = Vector2(240, 96)
+custom_minimum_size = Vector2(240, 84)
 layout_mode = 2
 text = "RAPID FIRE\nFire rate +15%"
 
 [node name="MoveSpeedButton" type="Button" parent="HUD/UpgradeOverlay/Center/UpgradeBox/Options"]
-custom_minimum_size = Vector2(240, 96)
+custom_minimum_size = Vector2(240, 84)
 layout_mode = 2
 text = "FLEXIBLE MOVEMENT\nMove speed +15%"
 
 [node name="ProjectileSpeedButton" type="Button" parent="HUD/UpgradeOverlay/Center/UpgradeBox/Options"]
-custom_minimum_size = Vector2(240, 96)
+custom_minimum_size = Vector2(240, 84)
 layout_mode = 2
 text = "HIGH-SPEED PROJECTILE\nBullet speed +15%"
 
@@ -226,12 +228,12 @@ grow_vertical = 2
 
 [node name="Menu" type="VBoxContainer" parent="HUD/TitleScreen/Center"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 10
 
 [node name="Heading" type="Label" parent="HUD/TitleScreen/Center/Menu"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.929412, 0.94902, 0.980392, 1)
-theme_override_font_sizes/font_size = 52
+theme_override_font_sizes/font_size = 44
 text = "MY FIRST GAME"
 horizontal_alignment = 1
 
@@ -243,17 +245,17 @@ text = "BEST SCORE: 0"
 horizontal_alignment = 1
 
 [node name="StartButton" type="Button" parent="HUD/TitleScreen/Center/Menu"]
-custom_minimum_size = Vector2(240, 56)
+custom_minimum_size = Vector2(240, 48)
 layout_mode = 2
 text = "Start"
 
 [node name="SettingsButton" type="Button" parent="HUD/TitleScreen/Center/Menu"]
-custom_minimum_size = Vector2(240, 56)
+custom_minimum_size = Vector2(240, 48)
 layout_mode = 2
 text = "Settings"
 
 [node name="QuitButton" type="Button" parent="HUD/TitleScreen/Center/Menu"]
-custom_minimum_size = Vector2(240, 56)
+custom_minimum_size = Vector2(240, 48)
 layout_mode = 2
 text = "Quit"
 
@@ -286,37 +288,37 @@ grow_vertical = 2
 
 [node name="Menu" type="VBoxContainer" parent="HUD/PauseOverlay/Center"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 8
 
 [node name="Heading" type="Label" parent="HUD/PauseOverlay/Center/Menu"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.929412, 0.94902, 0.980392, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 30
 text = "PAUSED"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="HUD/PauseOverlay/Center/Menu"]
-custom_minimum_size = Vector2(240, 52)
+custom_minimum_size = Vector2(240, 42)
 layout_mode = 2
 text = "Resume"
 
 [node name="RestartButton" type="Button" parent="HUD/PauseOverlay/Center/Menu"]
-custom_minimum_size = Vector2(240, 52)
+custom_minimum_size = Vector2(240, 42)
 layout_mode = 2
 text = "Restart"
 
 [node name="SettingsButton" type="Button" parent="HUD/PauseOverlay/Center/Menu"]
-custom_minimum_size = Vector2(240, 52)
+custom_minimum_size = Vector2(240, 42)
 layout_mode = 2
 text = "Settings"
 
 [node name="BackToTitleButton" type="Button" parent="HUD/PauseOverlay/Center/Menu"]
-custom_minimum_size = Vector2(240, 52)
+custom_minimum_size = Vector2(240, 42)
 layout_mode = 2
 text = "Back to Title"
 
 [node name="QuitButton" type="Button" parent="HUD/PauseOverlay/Center/Menu"]
-custom_minimum_size = Vector2(240, 52)
+custom_minimum_size = Vector2(240, 42)
 layout_mode = 2
 text = "Quit"
 
@@ -349,12 +351,12 @@ grow_vertical = 2
 
 [node name="Panel" type="VBoxContainer" parent="HUD/SettingsOverlay/Center"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 
 [node name="Heading" type="Label" parent="HUD/SettingsOverlay/Center/Panel"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.929412, 0.94902, 0.980392, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 30
 text = "SETTINGS"
 horizontal_alignment = 1
 
@@ -439,6 +441,6 @@ layout_mode = 2
 text = "Fullscreen"
 
 [node name="BackButton" type="Button" parent="HUD/SettingsOverlay/Center/Panel"]
-custom_minimum_size = Vector2(240, 52)
+custom_minimum_size = Vector2(240, 42)
 layout_mode = 2
 text = "Back"

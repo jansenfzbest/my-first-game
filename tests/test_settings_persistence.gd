@@ -289,7 +289,8 @@ func _test_settings_and_high_score() -> void:
 	_expect("BEST SCORE: 30" in game_over_label.text, "低分局仍应显示最高分 30")
 
 	_send_action(main, &"restart")
-	main.upgrade_kill_threshold = 2
+	main.upgrade_kill_threshold = 3
+	spawner.emit_signal(&"enemy_defeated", 10)
 	spawner.emit_signal(&"enemy_defeated", 10)
 	spawner.emit_signal(&"enemy_defeated", 10)
 	_expect(main.upgrades_choice_open, "达到升级阈值应进入升级选择")

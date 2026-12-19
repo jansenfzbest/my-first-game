@@ -212,6 +212,7 @@ func _test_title_pause_and_flow() -> void:
 
 	spawner.emit_signal(&"enemy_defeated", 10)
 	spawner.emit_signal(&"enemy_defeated", 10)
+	spawner.emit_signal(&"enemy_defeated", 10)
 	_expect(main.upgrades_choice_open, "达到阈值应显示升级选择")
 	_expect(upgrade_overlay.visible, "升级界面应可见")
 	_send_action(main, &"pause")

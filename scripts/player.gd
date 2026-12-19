@@ -12,6 +12,9 @@ const RAPID_FIRE_FACTOR := 0.85
 const MOVE_SPEED_FACTOR := 1.15
 const PROJECTILE_SPEED_FACTOR := 1.15
 const MIN_FIRE_INTERVAL := 0.08
+const MAX_RAPID_FIRE_UPGRADES := 6
+const MAX_MOVE_SPEED_UPGRADES := 2
+const MAX_PROJECTILE_SPEED_UPGRADES := 2
 
 @export var move_speed: float = 260.0
 @export var boundary_radius: float = 18.0
@@ -33,6 +36,9 @@ var health: int = 0
 var base_move_speed: float = 0.0
 var base_fire_interval: float = 0.0
 var bullet_speed_multiplier: float = 1.0
+var rapid_fire_upgrade_count: int = 0
+var move_speed_upgrade_count: int = 0
+var projectile_speed_upgrade_count: int = 0
 var _shot_cooldown: float = 0.0
 var _invulnerability_remaining: float = 0.0
 var _invulnerability_blink_elapsed: float = 0.0
@@ -116,16 +122,47 @@ func block_gameplay_inputs_until_release() -> void:
 	_inputs_blocked_until_release = true
 
 
-func apply_rapid_fire_upgrade() -> void:
+func is_upgrade_available(upgrade_id: StringName) -> bool:
+	match upgrade_id:
+		&"rapid_fire":
+			return rapid_fire_upgrade_count < MAX_RAPID_FIRE_UPGRADES
+		&"move_speed":
+			return move_speed_upgrade_count < MAX_MOVE_SPEED_UPGRADES
+		&"projectile_speed":
+			return projectile_speed_upgrade_count < MAX_PROJECTILE_SPEED_UPGRADES
+	return false
+
+
+func has_any_upgrade_available() -> bool:
+	return (
+		is_upgrade_available(&"rapid_fire")
+		or is_upgrade_available(&"move_speed")
+		or is_upgrade_available(&"projectile_speed")
+	)
+
+
+func apply_rapid_fire_upgrade() -> bool:
+	if not is_upgrade_available(&"rapid_fire"):
+		return false
+	rapid_fire_upgrade_count += 1
 	fire_interval = maxf(MIN_FIRE_INTERVAL, fire_interval * RAPID_FIRE_FACTOR)
+	return true
 
 
-func apply_move_speed_upgrade() -> void:
+func apply_move_speed_upgrade() -> bool:
+	if not is_upgrade_available(&"move_speed"):
+		return false
+	move_speed_upgrade_count += 1
 	move_speed *= MOVE_SPEED_FACTOR
+	return true
 
 
-func apply_projectile_speed_upgrade() -> void:
+func apply_projectile_speed_upgrade() -> bool:
+	if not is_upgrade_available(&"projectile_speed"):
+		return false
+	projectile_speed_upgrade_count += 1
 	bullet_speed_multiplier *= PROJECTILE_SPEED_FACTOR
+	return true
 
 
 func reset_run() -> void:
@@ -133,6 +170,9 @@ func reset_run() -> void:
 	move_speed = base_move_speed
 	fire_interval = base_fire_interval
 	bullet_speed_multiplier = 1.0
+	rapid_fire_upgrade_count = 0
+	move_speed_upgrade_count = 0
+	projectile_speed_upgrade_count = 0
 	_invulnerability_remaining = 0.0
 	_invulnerability_blink_elapsed = 0.0
 	_hurt_flash_remaining = 0.0

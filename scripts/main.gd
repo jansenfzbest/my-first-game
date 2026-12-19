@@ -8,7 +8,7 @@ const GAME_OVER_TEMPLATE := (
 const PLAYER_HURT_SHAKE_STRENGTH := 1.0
 const ENEMY_DEFEATED_SHAKE_STRENGTH := 0.55
 
-@export_range(1, 100, 1) var upgrade_kill_threshold: int = 2
+@export_range(1, 100, 1) var upgrade_kill_threshold: int = 3
 
 var state: GameState = GameState.TITLE
 var score: int = 0
@@ -49,6 +49,9 @@ var is_game_over: bool:
 )
 @onready var _projectile_speed_button: Button = (
 	$HUD/UpgradeOverlay/Center/UpgradeBox/Options/ProjectileSpeedButton
+)
+@onready var _upgrade_options: HFlowContainer = (
+	$HUD/UpgradeOverlay/Center/UpgradeBox/Options
 )
 @onready var _title_start_button: Button = $HUD/TitleScreen/Center/Menu/StartButton
 @onready var _title_quit_button: Button = $HUD/TitleScreen/Center/Menu/QuitButton
@@ -124,6 +127,8 @@ func _ready() -> void:
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	_settings_manager.settings_changed.connect(_sync_settings_ui)
 	_settings_manager.high_score_changed.connect(_on_high_score_changed)
+	get_viewport().size_changed.connect(_layout_upgrade_options)
+	_layout_upgrade_options()
 	_enter_title_state()
 
 
@@ -168,6 +173,7 @@ func _enter_title_state() -> void:
 	_health_label.visible = false
 	_score_label.text = _format_score()
 	_health_label.text = _format_health(_player.health, _player.max_health)
+	_refresh_upgrade_buttons()
 	_sync_settings_ui()
 
 
@@ -182,6 +188,7 @@ func _reset_run_data() -> void:
 	_last_player_health = _player.health
 	_score_label.text = _format_score()
 	_health_label.text = _format_health(_player.health, _player.max_health)
+	_refresh_upgrade_buttons()
 
 
 func _on_title_start_pressed() -> void:
@@ -256,10 +263,15 @@ func _on_enemy_defeated(score_value: int) -> void:
 	_score_label.text = _format_score()
 	kills_since_last_upgrade += 1
 	if kills_since_last_upgrade >= upgrade_kill_threshold:
-		_open_upgrade_choice()
+		if _player.has_any_upgrade_available():
+			_open_upgrade_choice()
+		else:
+			kills_since_last_upgrade = 0
 
 
 func _open_upgrade_choice() -> void:
+	_refresh_upgrade_buttons()
+	_layout_upgrade_options()
 	state = GameState.UPGRADE
 	_upgrade_overlay.visible = true
 	_player.set_paused_for_upgrade(true)
@@ -280,17 +292,41 @@ func _on_projectile_speed_pressed() -> void:
 	_select_upgrade(&"projectile_speed")
 
 
+func _refresh_upgrade_buttons() -> void:
+	_rapid_fire_button.disabled = not _player.is_upgrade_available(&"rapid_fire")
+	_move_speed_button.disabled = not _player.is_upgrade_available(&"move_speed")
+	_projectile_speed_button.disabled = not _player.is_upgrade_available(
+		&"projectile_speed"
+	)
+
+
+func _layout_upgrade_options() -> void:
+	_layout_upgrade_options_for_width(get_viewport_rect().size.x)
+
+
+func _layout_upgrade_options_for_width(viewport_width: float) -> void:
+	const REQUIRED_WIDTH := 240.0 * 3.0 + 16.0 * 2.0
+	var available_width := maxf(240.0, viewport_width - 32.0)
+	_upgrade_options.custom_minimum_size = Vector2(
+		minf(REQUIRED_WIDTH, available_width),
+		_upgrade_options.custom_minimum_size.y
+	)
+
+
 func _select_upgrade(upgrade_id: StringName) -> void:
 	if state != GameState.UPGRADE:
 		return
 
 	match upgrade_id:
 		&"rapid_fire":
-			_player.apply_rapid_fire_upgrade()
+			if not _player.apply_rapid_fire_upgrade():
+				return
 		&"move_speed":
-			_player.apply_move_speed_upgrade()
+			if not _player.apply_move_speed_upgrade():
+				return
 		&"projectile_speed":
-			_player.apply_projectile_speed_upgrade()
+			if not _player.apply_projectile_speed_upgrade():
+				return
 		_:
 			return
 
