@@ -1,0 +1,23 @@
+extends Area2D
+
+@export var speed: float = 900.0
+
+var direction: Vector2 = Vector2.RIGHT
+
+
+func launch(new_direction: Vector2) -> void:
+	if new_direction.length_squared() > 0.000001:
+		direction = new_direction.normalized()
+	else:
+		direction = Vector2.RIGHT
+	rotation = direction.angle()
+
+
+func _physics_process(delta: float) -> void:
+	global_position += direction * speed * delta
+	if _is_outside_viewport(global_position):
+		queue_free()
+
+
+func _is_outside_viewport(point: Vector2) -> bool:
+	return not get_viewport_rect().has_point(point)
