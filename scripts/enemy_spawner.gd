@@ -1,6 +1,7 @@
 extends Node
 
 signal enemy_defeated(score_value: int)
+signal enemy_defeated_at(score_value: int, world_position: Vector2)
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 
@@ -29,13 +30,15 @@ func spawn_enemy():
 		_next_edge,
 		edge_inset
 	)
-	enemy.defeated.connect(_on_enemy_defeated)
+	enemy.defeated.connect(_on_enemy_defeated.bind(enemy))
 	_next_edge = (_next_edge + 1) % 4
 	return enemy
 
 
-func _on_enemy_defeated(score_value: int) -> void:
+func _on_enemy_defeated(score_value: int, enemy: Node2D) -> void:
+	var world_position := enemy.global_position
 	enemy_defeated.emit(score_value)
+	enemy_defeated_at.emit(score_value, world_position)
 	if is_active:
 		call_deferred("spawn_enemy")
 

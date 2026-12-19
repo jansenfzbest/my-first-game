@@ -1,17 +1,21 @@
 extends Control
 
 const GAME_OVER_TEMPLATE := "GAME OVER\nFINAL SCORE: %d\nPRESS ENTER TO RESTART"
+const PLAYER_HURT_SHAKE_STRENGTH := 1.0
+const ENEMY_DEFEATED_SHAKE_STRENGTH := 0.55
 
 var score: int = 0
 var is_game_over: bool = false
 var _last_player_health: int = 0
 
-@onready var _score_label: Label = $ScoreLabel
-@onready var _health_label: Label = $HealthLabel
-@onready var _game_over_label: Label = $GameOverLabel
+@onready var _score_label: Label = $HUD/ScoreLabel
+@onready var _health_label: Label = $HUD/HealthLabel
+@onready var _game_over_label: Label = $HUD/GameOverLabel
 @onready var _player = $Player
 @onready var _spawner = $EnemySpawner
 @onready var _audio = $AudioManager
+@onready var _visual_effects = $VisualEffects
+@onready var _screen_shake = $ScreenShake
 
 
 func _ready() -> void:
@@ -24,6 +28,7 @@ func _ready() -> void:
 	_player.shot_fired.connect(_on_player_shot_fired)
 	_player.bullet_hit.connect(_on_player_bullet_hit)
 	_spawner.enemy_defeated.connect(_on_enemy_defeated)
+	_spawner.enemy_defeated_at.connect(_on_enemy_defeated_at)
 
 
 func _on_enemy_defeated(score_value: int) -> void:
@@ -37,8 +42,10 @@ func _on_enemy_defeated(score_value: int) -> void:
 
 func _on_player_health_changed(current_health: int, max_health: int) -> void:
 	_health_label.text = _format_health(current_health, max_health)
-	if current_health < _last_player_health and current_health > 0:
-		_audio.play_player_hurt()
+	if current_health < _last_player_health:
+		_screen_shake.trigger_shake(PLAYER_HURT_SHAKE_STRENGTH)
+		if current_health > 0:
+			_audio.play_player_hurt()
 	_last_player_health = current_health
 
 
@@ -46,8 +53,14 @@ func _on_player_shot_fired() -> void:
 	_audio.play_shoot()
 
 
-func _on_player_bullet_hit() -> void:
+func _on_player_bullet_hit(hit_position: Vector2) -> void:
 	_audio.play_bullet_hit()
+	_visual_effects.spawn_hit_flash(hit_position)
+
+
+func _on_enemy_defeated_at(_score_value: int, world_position: Vector2) -> void:
+	_visual_effects.spawn_defeat_particles(world_position)
+	_screen_shake.trigger_shake(ENEMY_DEFEATED_SHAKE_STRENGTH)
 
 
 func _on_player_died() -> void:
@@ -85,6 +98,8 @@ func _restart_run() -> void:
 
 	score = 0
 	is_game_over = false
+	_visual_effects.clear_effects()
+	_screen_shake.reset_shake()
 	_player.reset_run()
 	_spawner.restart()
 	_score_label.text = _format_score()

@@ -3,7 +3,7 @@ extends CharacterBody2D
 signal health_changed(current_health: int, max_health: int)
 signal died
 signal shot_fired
-signal bullet_hit
+signal bullet_hit(hit_position: Vector2)
 
 const BULLET_SCENE := preload("res://scenes/bullet.tscn")
 const COOLDOWN_EPSILON := 0.0001
@@ -16,6 +16,10 @@ const DAMAGE_EPSILON := 0.0001
 @export var max_health: int = 3
 @export var invulnerability_duration: float = 1.0
 @export var contact_damage: int = 1
+@export var hurt_flash_duration: float = 0.12
+@export var hurt_flash_color: Color = Color(1.0, 0.35, 0.35, 1.0)
+@export var invulnerability_tint_color: Color = Color(0.55, 0.85, 1.0, 0.55)
+@export var invulnerability_blink_interval: float = 0.1
 
 @onready var _visual: Node2D = $Visual
 @onready var _hurtbox: Area2D = $Hurtbox
@@ -24,6 +28,8 @@ var aim_direction: Vector2 = Vector2.RIGHT
 var health: int = 0
 var _shot_cooldown: float = 0.0
 var _invulnerability_remaining: float = 0.0
+var _invulnerability_blink_elapsed: float = 0.0
+var _hurt_flash_remaining: float = 0.0
 var _touching_enemies: int = 0
 var _is_dead: bool = false
 
@@ -33,12 +39,14 @@ func _ready() -> void:
 	_hurtbox.body_entered.connect(_on_hurtbox_body_entered)
 	_hurtbox.body_exited.connect(_on_hurtbox_body_exited)
 	global_position = get_viewport_rect().size * 0.5
+	_visual.modulate = Color.WHITE
 	_update_aim()
 	health_changed.emit(health, max_health)
 
 
 func _physics_process(delta: float) -> void:
 	_update_invulnerability(delta)
+	_update_visual_feedback(delta)
 	if _is_dead:
 		velocity = Vector2.ZERO
 		return
@@ -66,11 +74,14 @@ func is_invulnerable() -> bool:
 func reset_run() -> void:
 	health = max_health
 	_invulnerability_remaining = 0.0
+	_invulnerability_blink_elapsed = 0.0
+	_hurt_flash_remaining = 0.0
 	_touching_enemies = 0
 	_is_dead = false
 	velocity = Vector2.ZERO
 	_shot_cooldown = 0.0
 	global_position = get_viewport_rect().size * 0.5
+	_visual.modulate = Color.WHITE
 	_update_aim()
 	set_physics_process(true)
 	health_changed.emit(health, max_health)
@@ -79,6 +90,9 @@ func reset_run() -> void:
 func _apply_damage(amount: int) -> void:
 	health = maxi(health - amount, 0)
 	_invulnerability_remaining = invulnerability_duration
+	_invulnerability_blink_elapsed = 0.0
+	_hurt_flash_remaining = maxf(hurt_flash_duration, 0.0)
+	_visual.modulate = hurt_flash_color if _hurt_flash_remaining > 0.0 else Color.WHITE
 	health_changed.emit(health, max_health)
 
 	if health == 0:
@@ -97,6 +111,26 @@ func _update_invulnerability(delta: float) -> void:
 		and _invulnerability_remaining <= DAMAGE_EPSILON
 	):
 		_apply_damage(contact_damage)
+
+
+func _update_visual_feedback(delta: float) -> void:
+	if _hurt_flash_remaining > 0.0:
+		_hurt_flash_remaining = maxf(_hurt_flash_remaining - delta, 0.0)
+		if _hurt_flash_remaining > 0.0:
+			_visual.modulate = hurt_flash_color
+			return
+
+	if _invulnerability_remaining > DAMAGE_EPSILON:
+		_invulnerability_blink_elapsed += delta
+		var interval := maxf(invulnerability_blink_interval, 0.01)
+		var blink_phase := int(floor(_invulnerability_blink_elapsed / interval))
+		_visual.modulate = (
+			invulnerability_tint_color if blink_phase % 2 == 0 else Color.WHITE
+		)
+		return
+
+	_invulnerability_blink_elapsed = 0.0
+	_visual.modulate = Color.WHITE
 
 
 func _on_hurtbox_body_entered(body: Node2D) -> void:
@@ -145,8 +179,8 @@ func _fire_bullet() -> void:
 	shot_fired.emit()
 
 
-func _on_bullet_enemy_hit() -> void:
-	bullet_hit.emit()
+func _on_bullet_enemy_hit(hit_position: Vector2) -> void:
+	bullet_hit.emit(hit_position)
 
 
 func _limit_direction(direction: Vector2) -> Vector2:

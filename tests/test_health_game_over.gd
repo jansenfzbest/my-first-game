@@ -90,9 +90,9 @@ func _test_game_over_final_score_and_restart() -> void:
 
 	var player = main.get_node("Player")
 	var spawner = main.get_node("EnemySpawner")
-	var score_label: Label = main.get_node("ScoreLabel")
-	var health_label: Label = main.get_node("HealthLabel")
-	var game_over_label: Label = main.get_node("GameOverLabel")
+	var score_label: Label = main.get_node("HUD/ScoreLabel")
+	var health_label: Label = main.get_node("HUD/HealthLabel")
+	var game_over_label: Label = main.get_node("HUD/GameOverLabel")
 
 	var setup_enemies := get_nodes_in_group(&"enemies")
 	_expect(setup_enemies.size() == 1, "主场景启动后应有 1 个敌人")

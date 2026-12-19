@@ -29,7 +29,7 @@ func _test_bullet_hit_scores_and_respawns() -> void:
 	await process_frame
 	await process_frame
 
-	var score_label: Label = main.get_node("ScoreLabel")
+	var score_label: Label = main.get_node("HUD/ScoreLabel")
 	_expect(score_label.text == "SCORE: 0", "主场景初始得分文本应为 SCORE: 0")
 	_expect(main.score == 0, "主场景初始分数应为 0")
 
