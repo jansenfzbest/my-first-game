@@ -2,6 +2,7 @@ extends SceneTree
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const MAIN_SCENE := preload("res://scenes/main.tscn")
+const TEST_SUPPORT := preload("res://tests/test_support.gd")
 
 var _failures: PackedStringArray = []
 
@@ -151,6 +152,7 @@ func _measure_motion(player, actions: Array[StringName], tick_count: int) -> Vec
 
 func _test_main_scene() -> void:
 	var main = MAIN_SCENE.instantiate()
+	var temp_context := TEST_SUPPORT.prepare_main(main, "m1")
 	root.add_child(main)
 	var player_in_main = main.get_node_or_null("Player")
 	_expect(
@@ -165,6 +167,7 @@ func _test_main_scene() -> void:
 		)
 	root.remove_child(main)
 	main.free()
+	TEST_SUPPORT.cleanup_main(temp_context)
 
 
 func _expect(condition: bool, message: String) -> void:

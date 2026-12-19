@@ -1,6 +1,7 @@
 extends SceneTree
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
+const TEST_SUPPORT := preload("res://tests/test_support.gd")
 
 var _failures: PackedStringArray = []
 
@@ -42,6 +43,7 @@ func _test_pause_input_mapping() -> void:
 
 func _test_title_pause_and_flow() -> void:
 	var main = MAIN_SCENE.instantiate()
+	var temp_context := TEST_SUPPORT.prepare_main(main, "m5a")
 	root.add_child(main)
 	await process_frame
 	await process_frame
@@ -248,6 +250,7 @@ func _test_title_pause_and_flow() -> void:
 	Input.action_release(&"shoot")
 	root.remove_child(main)
 	main.free()
+	TEST_SUPPORT.cleanup_main(temp_context)
 
 
 func _send_action(main, action: StringName) -> void:

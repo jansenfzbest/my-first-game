@@ -2,6 +2,7 @@ extends SceneTree
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const MAIN_SCENE := preload("res://scenes/main.tscn")
+const TEST_SUPPORT := preload("res://tests/test_support.gd")
 
 var _failures: PackedStringArray = []
 
@@ -105,6 +106,7 @@ func _test_player_upgrade_math_and_shoot_latch() -> void:
 
 func _test_upgrade_flow_and_restart() -> void:
 	var main = MAIN_SCENE.instantiate()
+	var temp_context := TEST_SUPPORT.prepare_main(main, "m4c")
 	root.add_child(main)
 	main.start_new_game()
 	await process_frame
@@ -260,6 +262,7 @@ func _test_upgrade_flow_and_restart() -> void:
 	_clear_bullets()
 	root.remove_child(main)
 	main.free()
+	TEST_SUPPORT.cleanup_main(temp_context)
 
 
 func _clear_bullets() -> void:

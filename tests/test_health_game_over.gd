@@ -3,6 +3,7 @@ extends SceneTree
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const MAIN_SCENE := preload("res://scenes/main.tscn")
+const TEST_SUPPORT := preload("res://tests/test_support.gd")
 
 var _failures: PackedStringArray = []
 
@@ -84,6 +85,7 @@ func _test_contact_damage_and_invulnerability() -> void:
 
 func _test_game_over_final_score_and_restart() -> void:
 	var main = MAIN_SCENE.instantiate()
+	var temp_context := TEST_SUPPORT.prepare_main(main, "m3c")
 	root.add_child(main)
 	main.start_new_game()
 	await process_frame
@@ -166,6 +168,7 @@ func _test_game_over_final_score_and_restart() -> void:
 
 	root.remove_child(main)
 	main.free()
+	TEST_SUPPORT.cleanup_main(temp_context)
 
 
 func _expect(condition: bool, message: String) -> void:

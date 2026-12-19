@@ -1,6 +1,7 @@
 extends SceneTree
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
+const TEST_SUPPORT := preload("res://tests/test_support.gd")
 const AUDIO_PATHS := [
 	"res://assets/audio/sfx/shoot.wav",
 	"res://assets/audio/sfx/bullet_hit.wav",
@@ -48,6 +49,7 @@ func _test_audio_events_and_music_state() -> void:
 	var main = MAIN_SCENE.instantiate()
 	var audio = main.get_node("AudioManager")
 	audio.set("enable_in_headless", true)
+	var temp_context := TEST_SUPPORT.prepare_main(main, "m4b")
 	root.add_child(main)
 	main.start_new_game()
 	await process_frame
@@ -116,6 +118,7 @@ func _test_audio_events_and_music_state() -> void:
 	audio.stop_all()
 	root.remove_child(main)
 	main.free()
+	TEST_SUPPORT.cleanup_main(temp_context)
 
 
 func _expect(condition: bool, message: String) -> void:

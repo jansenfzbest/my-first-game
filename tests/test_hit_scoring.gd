@@ -2,6 +2,7 @@ extends SceneTree
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
 const BULLET_SCENE := preload("res://scenes/bullet.tscn")
+const TEST_SUPPORT := preload("res://tests/test_support.gd")
 
 var _failures: PackedStringArray = []
 
@@ -25,6 +26,7 @@ func _run_tests() -> void:
 
 func _test_bullet_hit_scores_and_respawns() -> void:
 	var main = MAIN_SCENE.instantiate()
+	var temp_context := TEST_SUPPORT.prepare_main(main, "m3b")
 	root.add_child(main)
 	main.start_new_game()
 	await process_frame
@@ -39,6 +41,7 @@ func _test_bullet_hit_scores_and_respawns() -> void:
 	if enemies.size() != 1:
 		root.remove_child(main)
 		main.free()
+		TEST_SUPPORT.cleanup_main(temp_context)
 		return
 
 	var first_enemy = enemies[0]
@@ -72,6 +75,7 @@ func _test_bullet_hit_scores_and_respawns() -> void:
 
 	root.remove_child(main)
 	main.free()
+	TEST_SUPPORT.cleanup_main(temp_context)
 
 
 func _expect(condition: bool, message: String) -> void:

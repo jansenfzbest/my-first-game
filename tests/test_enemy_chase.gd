@@ -4,6 +4,7 @@ const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const MAIN_SCENE := preload("res://scenes/main.tscn")
 const SPAWNER_SCRIPT := preload("res://scripts/enemy_spawner.gd")
+const TEST_SUPPORT := preload("res://tests/test_support.gd")
 
 var _failures: PackedStringArray = []
 
@@ -135,6 +136,7 @@ func _test_enemy_chases_lower_speed() -> void:
 
 func _test_main_scene_spawns_enemy() -> void:
 	var main = MAIN_SCENE.instantiate()
+	var temp_context := TEST_SUPPORT.prepare_main(main, "m3a")
 	root.add_child(main)
 	main.start_new_game()
 	await process_frame
@@ -146,6 +148,7 @@ func _test_main_scene_spawns_enemy() -> void:
 	)
 	root.remove_child(main)
 	main.free()
+	TEST_SUPPORT.cleanup_main(temp_context)
 
 
 func _clear_enemies() -> void:
