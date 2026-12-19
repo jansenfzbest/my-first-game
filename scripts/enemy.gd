@@ -9,6 +9,8 @@ signal defeated(score_value: int)
 var target: Node2D
 var _is_defeated: bool = false
 
+@onready var _visual: Node2D = $Visual
+
 
 func _ready() -> void:
 	target = get_node_or_null(target_path) as Node2D
@@ -25,6 +27,7 @@ func _physics_process(_delta: float) -> void:
 		return
 
 	velocity = offset.normalized() * move_speed
+	_visual.rotation = velocity.angle()
 	move_and_slide()
 
 
